@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asher's Feelings Superpower</title>
+<style>
+:root{--navy:#18324f;--blue:#eaf3ff;--ink:#203047;--green:#35a86b;--yellow:#f5c84b;--red:#ef5555}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#edf5ff,#fff8e9);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+main{max-width:760px;margin:auto;padding:18px}
+header{background:var(--navy);color:white;border-radius:24px;padding:24px;text-align:center;box-shadow:0 8px 24px #17324f22}
+h1{font-size:clamp(27px,6vw,42px);margin:8px 0}header p{margin:6px}
+.pill{display:inline-block;background:#ffffff22;border:1px solid #ffffff55;border-radius:30px;padding:6px 12px;font-size:13px}
+.panel{background:white;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #17324f12}
+h2{margin:0 0 8px;font-size:24px}.muted{color:#65758a}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:15px;padding:13px 15px;background:#eaf1fa;color:var(--ink);font-weight:700}
+button:focus{outline:3px solid #8db9f4;outline-offset:2px}
+button.primary{background:var(--navy);color:white;width:100%;margin-top:12px}
+button.choice{text-align:left;min-height:62px;background:#f2f6fb;border:2px solid transparent}
+button.choice:disabled{opacity:1}
+button.choice.selected{border-color:#4d83c4}
+.emotion{font-size:28px;display:block;margin-bottom:3px}
+.wheel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.lightbox{background:#202b38;border-radius:20px;padding:14px;color:white}
+.light{display:flex;align-items:center;gap:14px;background:#ffffff12;padding:12px;border-radius:15px;margin:8px 0;text-align:left;color:white;width:100%}
+.dot{width:43px;height:43px;border-radius:50%;flex:none;border:3px solid #ffffff55}
+.feedback{padding:14px;border-radius:15px;background:#edf6ff;margin-top:12px}
+footer{text-align:center;color:#718096;padding:14px;font-size:13px}
+@media(max-width:430px){main{padding:12px}.panel{padding:16px}.grid{gap:8px}.wheel button{padding:10px 6px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="pill">ASHER'S GAME ⭐</span><h1>My Feelings Superpower!</h1><p><b>Feel it. Think it. Choose it.</b></p><p>Every feeling is okay. You can choose what to do next.</p></header>
+<section class="panel" id="app"></section>
+<footer>STOP • THINK • CHOOSE · You are learning a superpower!</footer>
+</main>
+<script>
+const feelings=[
+ ["Happy","😄"],["Excited","🤩"],["Angry","😡"],["Sad","😢"],
+ ["Worried","😟"],["Frustrated","😣"],["Bored","😐"],["Proud","😎"]
+];
+const scenes=[
+ {emoji:"🧸",text:"Your friend takes your favourite toy without asking.",choices:[
+ ["Push my friend",false,"Pushing can hurt someone. Keep your hands safe."],
+ ["Take a deep breath and talk",true,"Great choice! You can say: “Please give it back.”"],
+ ["Throw the toy",false,"Throwing things can be dangerous."]]},
+ {emoji:"🏫",text:"You are excited and want to speak while your teacher is talking.",choices:[
+ ["Shout out loud",false,"Let's give everyone a chance to speak."],
+ ["Raise my hand and wait",true,"Excellent! You can share your idea when it is your turn."],
+ ["Leave the classroom",false,"You can stay and wait calmly."]]},
+ {emoji:"⚽",text:"You are losing a football game.",choices:[
+ ["Kick the ball away",false,"That could hurt someone. Keep everyone safe."],
+ ["Take a breath and try again",true,"Wonderful! Losing can feel hard, and trying again is brave."],
+ ["Stop being friends with everyone",false,"Losing is part of playing. You can still be kind."]]},
+ {emoji:"🏠",text:"Mum asks you to stop playing and tidy up.",choices:[
+ ["Scream “NO!”",false,"Let's try using a calm voice."],
+ ["Ask politely for two more minutes",true,"Good communication! Remember to tidy up afterwards."],
+ ["Throw the toys",false,"Let's keep our toys and bodies safe."]]},
+ {emoji:"🧱",text:"Your tower falls down after you worked hard to build it.",choices:[
+ ["Take a breath and build it again",true,"Amazing! You can try a different way or ask for help."],
+ ["Break the other blocks",false,"Let's keep our hands and toys safe."],
+ ["Say “I can't do it”",false,"You can try again, or ask someone to help."]]}
+];
+let stage="wheel", feeling=null, step=0, scene=0, score=0, answered=false;
+const app=document.getElementById("app");
+function render(){
+ if(stage==="wheel"){
+ app.innerHTML=`<h2>1. Feelings Wheel 🎡</h2><p class="muted">How are you feeling today? Choose a feeling, or spin!</p><div class="wheel">${feelings.map(([n,e])=>`<button onclick="pick('${n}')"><span class="emotion">${e}</span>${n}</button>`).join("")}</div><button class="primary" onclick="spin()">🎡 SPIN THE WHEEL</button>${feeling?`<div class="feedback"><h2>I feel ${feeling[1]} ${feeling[0]}!</h2><p>It's okay to feel ${feeling[0].toLowerCase()}. All feelings are welcome.</p><button class="primary" onclick="stage='traffic';step=0;render()">NEXT: STOP, THINK & CHOOSE →</button></div>`:""}`;
+ }else if(stage==="traffic"){
+ const steps=[["STOP","Pause my body.","I keep my hands and feet safe.", "#ef5555"],["THINK","Take a slow breath.","What am I feeling? What could I do?", "#f5c84b"],["CHOOSE","Make a safe and kind choice.","I can talk, wait, or ask for help.", "#35a86b"]];
+ app.innerHTML=`<h2>2. My Traffic-Light Superpower 🚦</h2><p class="muted">Follow the three steps. You can take your time.</p><div class="lightbox">${steps.map((s,i)=>`<button class="light" onclick="step=${i};render()"><span class="dot" style="background:${s[3]}"></span><span><b>${s[0]}</b><br>${s[1]}</span>${step===i?" ✓":""}</button>`).join("")}</div><div class="feedback"><b>${steps[step][0]}:</b> ${steps[step][2]}</div><button class="primary" onclick="stage='practice';scene=0;answered=false;render()">LET'S PRACTISE! ⭐</button><button style="width:100%;margin-top:8px" onclick="stage='wheel';render()">← Back to feelings</button>`;
+ }else{
+ const s=scenes[scene];
+ app.innerHTML=`<h2>3. Real-life Practice 🎯</h2><p class="muted">Challenge ${scene+1} of ${scenes.length} · Stars: ⭐ ${score}</p><div class="feedback" style="text-align:center"><div style="font-size:48px">${s.emoji}</div><b>${s.text}</b></div><p><b>What would you do?</b></p>${s.choices.map((c,i)=>`<button class="choice ${answered&&chosen===i?'selected':''}" style="display:block;width:100%;margin:8px 0" ${answered?'disabled':''} onclick="answer(${i})">${String.fromCharCode(65+i)}. ${c[0]}</button>`).join("")}${answered?`<div class="feedback"><b>${s.choices[chosen][1]?"🌟 Brilliant choice!":"💛 Let's think of another way."}</b><p>${s.choices[chosen][2]}</p><button class="primary" onclick="nextScene()">${scene===scenes.length-1?"SEE MY SCORE":"NEXT CHALLENGE →"}</button></div>`:""}<button style="width:100%;margin-top:10px" onclick="stage='wheel';feeling=null;render()">← Start again</button>`;
+ }
+}
+let chosen=-1;
+function pick(n){feeling=feelings.find(x=>x[0]===n);render()}
+function spin(){feeling=feelings[Math.floor(Math.random()*feelings.length)];render()}
+function answer(i){chosen=i;answered=true;if(scenes[scene].choices[i][1])score++;render()}
+function nextScene(){if(scene<scenes.length-1){scene++;answered=false;chosen=-1;render()}else{stage="finish";app.innerHTML=`<div style="text-align:center"><div style="font-size:60px">🏆</div><h2>Superpower unlocked!</h2><h1>${score} / ${scenes.length} ⭐</h1><p>You practised making safe and kind choices. Every day is a new chance to learn!</p><button class="primary" onclick="stage='wheel';feeling=null;scene=0;score=0;answered=false;render()">PLAY AGAIN ↻</button></div>`}}
+render();
+</script>
+</body>
+</html>
